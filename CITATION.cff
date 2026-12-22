@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+type: software
+message: "Cite the article and identify the version of the supporting files used."
+title: "The maximum size of binary non-overlapping codes of even length and weight four"
+version: "1.0.0"
+date-released: 2026-12-28
+authors:
+  - family-names: Takimoto
+    given-names: Tatsuhiko
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: "The maximum size of binary non-overlapping codes of even length and weight four"
+  authors:
+    - family-names: Takimoto
+      given-names: Tatsuhiko
+  license: CC-BY-4.0
+  notes: "Manuscript, version 1.0.0."

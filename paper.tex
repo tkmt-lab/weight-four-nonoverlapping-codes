@@ -1,0 +1,386 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=27mm,headheight=14pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,allcolors=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={The maximum size of binary non-overlapping codes of even length and weight four},
+ pdfauthor={Tatsuhiko Takimoto}}
+\DeclareMathOperator{\pref}{pref}
+\DeclareMathOperator{\suff}{suff}
+\DeclareMathOperator{\wt}{wt}
+\newtheorem*{theorem}{Theorem}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\pagestyle{plain}
+\title{\Large\bfseries The maximum size of binary non-overlapping codes\\ of even length and weight four}
+\author{Tatsuhiko Takimoto}
+\date{Version 1.0.0 \quad 28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A code is non-overlapping if no nonempty proper prefix of a codeword equals a suffix of a codeword, where the two codewords may be the same.
+Such codes are also called cross-bifix-free or mutually uncorrelated codes.
+For every even $n\ge6$ we determine the maximum number of binary words of length $n$ with exactly four $1$s in such a code.
+With $k=\lfloor n/4\rfloor$ and $P$ the number of primitive rotation orbits of words of length $n$ and weight $4$, the maximum is $P-\binom k2+\lfloor k^2/4\rfloor$.
+The upper bound holds for every such code, and for each $n$ we construct a code of that size.
+For $n=4k+2$ we give a second proof through the partition construction of Stanovnik, Mo\v{s}kon and Mraz.
+Both proofs for $n=4k+2$ have been formalized in Lean 4.19.0. The proof for $n=4k$ is a written one, supplemented by finite checks at lengths $8$ and $12$.
+\end{abstract}
+
+\section{Proof by rotations and half-words}\label{sec:rotation}
+Fix an even number $n=2m\ge6$ and put $k=\lfloor m/2\rfloor$.
+Let $P$ be the number of \emph{primitive rotation orbits} of binary words of length $n$ and weight $4$, where the weight is the number of $1$s.
+A rotation is a cyclic shift of the letters, and a word is primitive if it is not a repetition of a shorter word.
+A code $C$ is a set of binary words of this length and weight. It may be empty.
+Write $\pref_j(x)$ for the first $j$ letters of $x$ and $\suff_j(x)$ for the last $j$ letters.
+The code is \emph{admissible} if $\pref_j(x)\ne\suff_j(y)$ for \textbf{all ordered pairs} $(x,y)\in C^2$, including the self-pairs $x=y$, and for \textbf{all proper lengths} $1\le j<n$.
+
+\begin{theorem}\label{thm:main}
+Let $k\ge1$ if $n=4k+2$, and $k\ge2$ if $n=4k$.
+Every admissible code has at most $M$ words, where $M$ is given below, and there is an admissible code with $M$ words of the same length $n$.
+The maximum number of words is therefore
+% begin formula
+\[
+ M=P-\binom{k}{2}+\left\lfloor \frac{k^2}{4}\right\rfloor,\qquad
+ P=\frac{\binom{n}{4}-\binom{m}{2}}{n}.
+\]
+% end formula
+\end{theorem}
+
+\subsection{Rotation orbits available to one code}\label{sec:upper}
+In a nonempty admissible code, the set of first letters and the set of last letters are disjoint by the condition at length $1$.
+Since the alphabet is binary, all words have the same orientation.
+Reading all words backwards if necessary, we take the first letter to be $0$ and the last to be $1$.
+Reversal exchanges prefixes and suffixes, and the condition includes ordered pairs in both directions.
+The upper bound for the empty code also follows from the attainment below.
+
+If $u$ and $v$ are both nonempty, the prefix $u$ of $uv$ is a suffix of $vu$.
+Hence an admissible code takes at most one word from each rotation orbit, and it cannot contain a word that returns to itself under a nontrivial rotation.
+The number of repetitions in an imprimitive word divides the weight $4$, so it is $2$ or $4$. In either case the word is the square of a half-word of length $m$ and weight $2$.
+Conversely, the square of every such half-word is imprimitive and is determined by its first half.
+Removing these $\binom m2$ words from all the words leaves primitive orbits of $n$ words each, which gives the $P$ of the theorem.
+
+Consider the half-words of length $m$
+\[
+ H_a=0^{m-a-1}1\,0^{a-1}1 \qquad(1\le a\le k).
+\]
+A gap counts the letters from just after one $1$ up to and including the next $1$, read cyclically. The two gaps of $H_a$ are $m-a$ and $a$.
+For $a<b$ consider the circle of $H_aH_b$.
+If the same circle is cut into two half-words of this form, the two gaps in either half-word add up to $m$.
+Among the four gaps $(m-a,a,m-b,b)$, two consecutive gaps that start inside a half-word add up to $m+a-b$ or $m+b-a$, so only the two original boundaries give such a cut.
+Thus $\{a,b\}$ is recovered uniquely from the circle.
+If the circle is that of a square, its two halves are equal and $a=b$.
+These circles therefore give $\binom k2$ distinct primitive orbits.
+
+There are four ways to read this circle so that it ends in $1$.
+When we start at the second gap of $H_i$, the first gap is $i$ and the last is $m-i\ge i$.
+The prefix $0^{i-1}1$ is then also a suffix, which violates the condition for the self-pair.
+Only $H_aH_b$ and $H_bH_a$ can therefore belong to the code.
+Let $L$ and $R$ be the sets of indices of the first and last half-words of the words actually chosen from these orbits.
+An index in $L\cap R$ would make a prefix and a suffix of length $m$ agree.
+If $e$ is the number of chosen words, then
+\[
+ e\le |L|\,|R|\ \le\ \left\lfloor (|L|+|R|)^2/4\right\rfloor
+ \ \le\ \left\lfloor k^2/4\right\rfloor .
+\]
+Adding at most one word from each of the other $P-\binom k2$ orbits gives the upper bound for every admissible code.
+
+\subsection{Choosing words that attain the bound at the same length}\label{sec:attain}
+Define the height of a word $u$ by $h(u)=2|u|-m\wt(u)$. A full-length word has height $0$.
+At each boundary between letters on a circle, record the cumulative height from an arbitrary starting point.
+Changing the starting point does not change differences of heights.
+Mark all boundaries of minimum height, and call the part between consecutive marks a block.
+Each block has height $0$, and all its nonempty proper prefixes have positive height.
+A word with this property is called a \emph{strict block}.
+Conversely, when strict blocks are joined in a circle, the joints are exactly the minimum boundaries.
+This decomposition is unique up to cyclic order.
+
+\subsubsection{The case \texorpdfstring{$m=2k+1$}{m=2k+1}}\label{sec:odd}
+For a word of height $0$ and positive length, $2|u|=m\wt(u)$, so its weight is a positive even number.
+The block weights on the circle are therefore $4$ or $2+2$.
+The strict blocks of weight $2$ are exactly $H_1,\dots,H_k$.
+Indeed, such a block ends in $1$, and the gap $m-a$ up to the first $1$ exceeds $m/2$ if and only if the height immediately after that $1$ is positive.
+For weights $2+2$, two equal half-words give a square, and the rest are the $\binom{k}{2}$ orbits counted above.
+Hence the strict blocks of weight $4$ are the $P-\binom{k}{2}$ words obtained by reading each of the other primitive orbits from its unique minimum.
+(A nontrivial period cannot preserve a unique minimum.)
+
+Put $s=\lfloor k/2\rfloor$ and add to all of these words the words $H_tH_x\ (1\le x\le s<t\le k)$.
+All prefixes have nonnegative height and all suffixes have nonpositive height, so a prefix can equal a suffix only at height $0$.
+Proper prefixes or suffixes of height $0$ occur only as the half-words of the added words, and the index $t$ on the prefix side never equals the index $x$ on the suffix side.
+There is thus no overlap for any ordered pair, and the $s(k-s)=\lfloor k^2/4\rfloor$ distinct added words bring the code up to the bound.
+
+The construction can also be written in terms of the positions of the four $1$s.
+Counting from the right end as position $0$, the positions in a strict block are $(0,x,y,z)$ with
+$1\le x\le k$, $x<y\le2k$ and $y<z\le3k+1$.
+Indeed, the condition that the suffixes of lengths $x,y,z$, just before the next $1$ is taken in, have negative height reads $4x<n$, $4y<2n$, $4z<3n$.
+The positions in an added word are $(0,x,m,m+t)$.
+
+\paragraph{Formalization.}
+In the Lean 4.19.0 file \texttt{formal/rotation/CardsP.lean} the four positions are compared through their cyclic gaps, and \texttt{CardsP.upper} gives the upper bound for an arbitrary code.
+The declaration \texttt{CardsP.exact\_value} combines it with the admissibility and the size of the two families above.
+The number of strict blocks counted there, $(16k^3-3k^2-k)/6$, is the expansion of $P-\binom{k}{2}$.
+The file \texttt{Binary.lean} in the same directory passes between four positions and actual bit strings, and identifies overlap in coordinates with equality of a prefix and a suffix of bit strings.
+The resulting declaration \texttt{CardsP.binary\_exact} gives, for lists of distinct concrete binary words, both the upper bound and attainment at the same length.
+These statements concern $n=4k+2$ only.
+
+\subsubsection{The case \texorpdfstring{$m=2k$}{m=2k}}\label{sec:even}
+The length of a word of height $0$ is $k$ times its weight.
+There is one strict block of weight $1$, namely $Q=0^{k-1}1$.
+The strict blocks of weight $2$ are exactly $H_1,\dots,H_{k-1}$, whose first gap exceeds $k$.
+The remaining $H_k=QQ$ has height $0$ also at its midpoint.
+
+The cyclic sequence of block weights on a circle is one of $4,\ 3+1,\ 2+2,\ 2+1+1,\ 1+1+1+1$.
+From the first type take the unique block $D_4$ of weight $4$. From the second take $D_3Q$, which starts with the unique block $D_3$ of weight $3$.
+The designated block has only one starting point, so these words represent distinct primitive orbits once each.
+Type $2+2$ is a square or the circle of two distinct $H_a,H_b$, and type $2+1+1$ is the circle of $H_aQQ=H_aH_k$.
+The last type is $Q^4$.
+Hence the words $D_4$ and $D_3Q$ together number $P-\binom k2$.
+
+Again put $s=\lfloor k/2\rfloor$, and add to these two families the words $H_aH_b\ (1\le a\le s<b\le k)$.
+Since $H_k=QQ$ is placed on the right, a block of weight $1$ never comes at the beginning of a word.
+Proper prefixes of height $0$ can only have length $2k$ or $3k$.
+The boundaries in question lie immediately after $D_3$ in $D_3Q$ and immediately after $H_a$ in an added word, and also immediately after $H_aQ$ when $b=k$.
+Similarly, proper suffixes of height $0$ can only have length $k$ or $2k$.
+At the only common length $2k$, the prefix is some $H_a\ (a\le s)$ and the suffix some $H_b\ (b>s)$, and these differ.
+In all other cases the heights exclude equality of a prefix and a suffix.
+This covers all proper lengths for all ordered pairs, including self-pairs, so the two earlier families and the $s(k-s)$ added words have been chosen simultaneously in one code.
+The theorem follows.
+
+This argument for $n=4k$ is a written proof. The Lean declarations cited in this article do not cover it.
+
+\section{A second proof when the half-length is odd}\label{sec:partition}
+In this section $m=2k+1$ and $n=2m$.
+In the partition construction of Stanovnik, Mo\v{s}kon and Mraz, the two letters are first assigned one each to $L_1$ and $R_1$.
+For each length $2\le s<n$, the candidates $\bigcup_{i=1}^{s-1}L_i R_{s-i}$ are distributed between two disjoint dictionaries $L_s,R_s$.
+At intermediate stages one side may be empty.
+The set of all candidates of length $n$ is the terminal set $T$.
+By Theorems 3 and 6 of \cite{A}, $T$ is non-overlapping and the cut position and both factors of each word are unique.
+Truncating the same construction gives this uniqueness at each shorter length as well.
+Extend an arbitrary admissible code $C$ to an inclusion-maximal one among the words of the same length and of all weights.
+By Proposition 7 of \cite{A} there is a single partition whose terminal set is this extension.
+(See arXiv:2307.12593v2, Construction 6, Theorems 3 and 6, Proposition 7, pp.~4--7.)
+
+Proposition 8 and Construction 4 of \cite{B} divide a fixed parent code by the number of positive letters.
+Take the positive letter to be $1$, and let $l_{i,h}$ and $r_{i,h}$ be the numbers of left and right words of length $i$ and weight $h$.
+The weight polynomial $F(y)=\sum_{w\in T}y^{\wt(w)}$ of the terminal set satisfies, at weight $4$,
+\[
+[y^4]F=\sum_{i=1}^{n-1}\sum_h l_{i,h}r_{n-i,4-h},
+\]
+where counts outside the range are zero.
+Each layer of a terminal set is itself admissible, and the extension above covers every $C$.
+The problem therefore reduces to maximizing this coefficient over all partitions.
+(See arXiv:2410.18458v1, Proposition 8 and Construction 4, p.~7.)
+
+\paragraph{A congruence for the product.}
+Put $L=\sum_{i<n,h}l_{i,h}x^iy^h$ and define $R$ in the same way.
+By uniqueness of the cut, the terms of $LR$ of lengths $2,\ldots,n-1$ cancel the terms of the same degree in $L+R$.
+The two letters remain at length $1$ and the terminal set at length $n$, so
+\[
+ (1-L)(1-R)\equiv 1-x(1+y)+x^n F(y)\pmod{x^{n+1}}.
+\]
+Blackburn's binary formula over all weights is $(1-L)(1-R)=1-2z+c z^n+T(z)$, where $c$ is the number of terminal words and $T(z)$ collects the terms of degree higher than $n$ \cite[\S3.1]{blackburn}.
+For an alphabet of size $q$, Chee includes the terminal set in the right dictionary and writes $(1-L)(1-R)\equiv 1-qz\bmod z^{n+1}$ \cite[p.~4, Lemma II.3, (7)--(8)]{chee}.
+The congruence above counts the same disjoint union by word length $x$ and weight $y$, and extracts the weight polynomial of the terminal set.
+
+\paragraph{Coefficients of the logarithm.}
+Let $G(Z)=-\log(1-Z)=\sum_{s\ge1}Z^s/s$.
+Factoring out $1-x(1+y)$ in the congruence and taking negative logarithms gives
+\[
+ G(L)+G(R)\equiv G(x(1+y))-x^nF(y)\pmod{x^{n+1}}.
+\]
+Treat each concrete word of the dictionary on each side as one atom.
+A class of sequences of $s$ atoms under rotation at atom boundaries is called an atom circle.
+A circle consisting of $e$ repetitions of a primitive sequence can be read in $s/e$ ways, so its contribution to $G$ is $1/e$.
+This count keeps the identity and the boundaries of each atom.
+For a circle of letter length $m$ and weight $2$, $e$ is a common divisor of $m$ and $2$, so $e=1$.
+If the left and right sides of the same partition have $a$ and $b$ half-length atom circles, respectively, then
+\[
+ a+b=[x^my^2]G(x(1+y))=\binom m2/m=k.
+\]
+
+\paragraph{Canonical representatives of half-length atom circles.}
+Define the height increment of an arc of length $d$ and weight $h$ to be $2d-mh$.
+On a half-length atom circle the increment over one turn is zero, and if two distinct boundaries have equal height then $m\mid 2d$.
+Since $m$ is odd and $0<d<m$, there is no such arc.
+We therefore read each half-length atom circle from its unique lowest boundary.
+In the full-length atom circle obtained by joining the representatives of two circles on the same side, only the two joints are lowest boundaries.
+Cutting there recovers the original unordered pair, and exchanging the order gives the same circle.
+A rotational symmetry preserves the two joints, and a nontrivial one would exchange them. This happens only for the half-turn when the two representatives are equal.
+Thus a pair of distinct circles contributes $1$ and a pair of equal circles contributes $1/2$, and on a side with $t$ half-length atom circles the coefficient at full length and weight $4$ is at least $\binom t2+t/2=t^2/2$.
+
+Taking the coefficient of $x^ny^4$ in the logarithmic formula and using $\binom n4/n=P+k/2$ and $a+b=k$, we obtain
+\[
+ |C|\le[y^4]F\le\frac{\binom n4}{n}-\frac{a^2+b^2}{2}
+ =P-\binom k2+ab\le P-\binom k2+\lfloor k^2/4\rfloor.
+\]
+The construction in Section~\ref{sec:rotation} divides the half-words for this $k$ into two groups, and takes at the same time the representatives of the full-length orbits with a single lowest point and the concatenations between the groups.
+The $\lfloor k^2/4\rfloor$ words of the latter kind are added to the $P-\binom k2$ words of the former, and the bound is attained.
+
+\paragraph{Formalization.}
+In the Lean 4.19.0 formalization of this section, the single declaration \texttt{R108.Maximum.maximum} in \texttt{formal/partition/Maximum.lean} returns two propositions for each $k\ge1$.
+Given any list of distinct binary words forming an admissible code, the first component gives the upper bound.
+Its proof uses the coefficients on the two sides of one partition containing all of its words.
+The second component gives the existence of an admissible list attaining equality at the same $k$.
+
+\section{Values at finite lengths and independent checks}\label{sec:values}
+The following table gives the maximum number of words of an admissible code at each length.
+At length $12$, for example, there are $40$ primitive orbits.
+A single code can use at most two of the three exceptional orbits formed from the three half-words.
+Using the remaining $37$ orbits together with two of these gives $39$ words.
+
+\begin{center}
+% begin nine
+\begin{tabular}{rr}
+\toprule
+$n$ & Maximum number of words \\
+\midrule
+6 & 2 \\
+8 & 8 \\
+10 & 20 \\
+12 & 39 \\
+14 & 69 \\
+16 & 110 \\
+18 & 166 \\
+20 & 236 \\
+22 & 326 \\
+\bottomrule
+\end{tabular}
+% end nine
+\end{center}
+
+At $n=8$, weight $4$ is half the length. Stanovnik, Mo\v{s}kon and Mraz reported the maximum of $8$ by computer search \cite[Table~1]{B}.
+Bilotta, Pergola and Pinzani had already exhibited an eight-word code of this length and weight \cite[\S3.2, Fig.~3.11]{bpp}.
+
+\paragraph{What is formalized and what is proved on paper.}
+For $n=4k+2$ and all $k\ge1$, both the upper bound and attainment have Lean proofs by the two routes above.
+On 22 December 2026 the official Lean 4.19.0 distribution type-checked all 57 sources.
+For $n=4k$ and all $k\ge2$, the theorem rests on the written proof in Section~\ref{sec:rotation}.
+The computations below cover only the finite lengths they name.
+
+\paragraph{Lengths $4k+2$.}
+The research team carried out the independent checks internally. They do not constitute external peer review.
+Each check had two stages. In the first, blind stage, a solution was derived from a separate statement of the problem. In the second, it was compared with the proofs and codes of the research side.
+The check of the theorem confirmed, for all $k\ge1$, that the admissibility conditions, upper bounds and attained values in the Lean declarations of Sections~\ref{sec:rotation} and~\ref{sec:partition} agree.
+The check of small cases covered lengths $6$ and $14$.
+% begin small
+At length 6 it examined all subsets of the 15 words and found exactly two maximum sets.
+At length 14 it compared the 70 primitive orbits, the 67 strict full-length blocks and the 3 half-words.
+The maximum at length 14 is 69, and different splits of the half-words give different attaining sets.
+% end small
+A third check compared the boundary between the reduction to partitions taken from the original papers and the coefficient estimates needed here.
+The scope of the attribution is described in the next section.
+
+\paragraph{Lengths $4k$.}
+The general theorem has the written proof in Section~\ref{sec:rotation}.
+Here too, each independent check had a blind first stage and an open comparison as its second stage.
+The check of the theorem treated all integers $k\ge2$, matched the orientations and indices of the half-words, and confirmed the upper bound for arbitrary codes together with simultaneous attainment.
+The check of small cases covered lengths $8$ and $12$.
+% begin orbits
+It compared the classification by rotation of all 70 and 495 words of weight 4, respectively, and the upper bounds.
+For the attaining code at each length it made 448 and 16,731 comparisons, including self-pairs, and found 0 equalities of a prefix and a suffix in both cases.
+% end orbits
+
+\section{Previous work and scope of the literature survey}\label{sec:prior}
+For the partitions and the reduction to layers we used two papers by Stanovnik, Mo\v{s}kon and Mraz, \emph{In search of maximum non-overlapping codes} \cite{A} and \emph{On maximal almost balanced non-overlapping codes and non-overlapping codes with restricted run-lengths} \cite{B}.
+
+\paragraph{Difference from previous work.}
+The rotation bound of Stanovnik \cite[p.~S596, Proposition 3 of the journal version]{stanovnik} and the maximization over partitions in \cite[arXiv:2307.12593v2, p.~9, Proposition 10]{A} concern all weights.
+The rotation argument in \cite[arXiv:2410.18458v1, p.~5, proof of Proposition 5]{B} yields the upper bound $P$ at weight $4$. We use only the rotation argument there. We count primitive words directly in Section~\ref{sec:upper} and do not use the printed counting formula of Proposition~5.
+Levy and Yaakobi also used rotations to bound the size of balanced codes \cite[Theorem~8.1]{ly}.
+For binary words of weight $4$ and each even length $n\ge6$, this article determines the exact deficit from $P$ and constructs codes attaining the maximum $M$.
+
+Bilotta, Pergola and Pinzani used Dyck paths to construct cross-bifix-free sets \cite[\S3.2]{bpp}.
+Our strict blocks correspond to paths strictly below the line joining their endpoints, with $0$ a step to the right and $1$ a step up.
+Their counts are special cases of Bizley's formula as restated by Birmajer, Gil and Weiner \cite[\S4, formula for $\psi_n$ before Proposition~4.5]{bgw}.
+For $n=4k$, the count $P-\binom{k}{2}$ includes both $D_4$ and $D_3Q$.
+
+In Proposition 9 of \cite{B} (arXiv v1, p.~7; p.~9 within the journal article), for left length $i$ and total weight $h$, the printed lower limit for the left weight is $\max(0,i-h)$. The joining condition in Construction 4 gives the lower limit $\max(0,i+h-n)$.
+For example, when $n=14$, $i=13$ and $h=4$, the printed lower limit $9$ excludes the concatenation of the word $0^{10}1^3$, of left weight $3$, with the right word $1$.
+The two agree at $h=n/2$. For $h>n/2$ the extra terms exceed the capacity of the right factor and are empty.
+A difference in the count arises only when $h<n/2$, so Table 1 of that paper, which counts the balanced layer, is not affected.
+Google DeepMind's formalization notes already give the corrected lower limit and a counterexample for Proposition~9 \cite[note~4]{dmformal}. Note~3 discusses the counting formula of Proposition~5.
+
+\paragraph{Scope of the survey.}
+On 5 December 2026 we followed works directly citing \cite{A} one step in OpenAlex, Semantic Scholar and OpenCitations.
+Including the paper of Henry found through OpenAIRE (ternary, length 19) \cite[v1.0, p.~1, Theorem~1.1]{henry}, we read the relevant parts of at least one version of 12 out of 15 candidate works.
+Of these, 11 works, including \cite{B}, were checked in both earlier surveys.
+
+In a further search on 22 December 2026 we found no theorem in the sources consulted giving the maximum for binary non-overlapping codes of weight $4$ for all even lengths $n\ge6$.
+The value at $n=8$ was already known \cite[Table~1]{B}.
+Some of the works we read also have journal versions that we did not read, and we claim no priority.
+
+\paragraph{Three works whose text was not read.}
+For Wang, Fang and Feng \cite{wff} we saw the reference list deposited by the publisher. For Qin and Luo \cite{ql} and for Qin, Luo and Chen \cite{qlc} we saw the public abstracts and reference lists.
+A further check on 14 December 2026, and a search of arXiv by title and author for author manuscripts on 21 December 2026, found no freely readable text.
+Whether the theorems in these three works contain the results of this article has not been determined.
+
+\paragraph{Use of AI.}
+OpenAI Codex helped derive the bounds and constructions, drafted proofs and
+Lean source files, ran computations and independent internal checks, and edited
+the manuscript. Anthropic's Claude Fable identified the common rotation
+argument for the two length classes and checked finite examples. Claude also
+prepared the English manuscript and the Python replay and surveyed the
+literature. Claude Opus 5.6 independently checked the English draft within the
+team. The records do not give model versions for every task. Tatsuhiko Takimoto
+is responsible for the claims and the choice of sources.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{A} L. Stanovnik, M. Mo\v{s}kon and M. Mraz.
+\emph{In search of maximum non-overlapping codes}.
+Designs, Codes and Cryptography 92 (2024), 1299--1326.
+\href{https://doi.org/10.1007/s10623-023-01344-z}{doi:10.1007/s10623-023-01344-z}.
+\href{https://arxiv.org/abs/2307.12593v2}{arXiv:2307.12593v2}.
+\bibitem{B} L. Stanovnik, M. Mo\v{s}kon and M. Mraz.
+\emph{On maximal almost balanced non-overlapping codes and non-overlapping codes with restricted run-lengths}.
+Computational and Applied Mathematics 44 (2025), article 109.
+\href{https://doi.org/10.1007/s40314-024-03055-0}{doi:10.1007/s40314-024-03055-0}.
+\href{https://arxiv.org/abs/2410.18458v1}{arXiv:2410.18458v1}.
+\bibitem{stanovnik} L. Stanovnik.
+\emph{Codes with restricted overlaps: expandability, constructions, and bounds}.
+Journal of Applied Mathematics and Computing 71 (Suppl.~1) (2025), S591--S616.
+\href{https://doi.org/10.1007/s12190-025-02441-z}{doi:10.1007/s12190-025-02441-z}.
+\bibitem{blackburn} S. R. Blackburn.
+\emph{A tight upper bound on non-overlapping codes}.
+\href{https://arxiv.org/abs/2611.21913v2}{arXiv:2611.21913v2}.
+\bibitem{chee} Y. M. Chee.
+\emph{A Proof of Blackburn's Conjecture on Non-Overlapping Codes}.
+\href{https://arxiv.org/abs/2611.28776v2}{arXiv:2611.28776v2}.
+\bibitem{henry} K. Henry.
+\emph{An Exact Maximum for Ternary Non-overlapping Codes of Length 19}.
+Zenodo, v1.0.
+\href{https://doi.org/10.5281/zenodo.23954221}{doi:10.5281/zenodo.23954221}.
+\bibitem{bpp} S. Bilotta, E. Pergola and R. Pinzani.
+\emph{A new approach to cross-bifix-free sets}.
+\href{https://arxiv.org/abs/1112.3168v1}{arXiv:1112.3168v1}.
+\bibitem{ly} M. Levy and E. Yaakobi.
+\emph{Mutually uncorrelated codes for DNA storage}.
+\href{https://arxiv.org/abs/1804.05371v1}{arXiv:1804.05371v1}.
+\bibitem{bgw} D. Birmajer, J. B. Gil and M. D. Weiner.
+\emph{On rational Dyck paths and the enumeration of factor-free Dyck words}.
+\href{https://arxiv.org/abs/1606.02183v2}{arXiv:1606.02183v2}.
+\bibitem{dmformal} Google DeepMind.
+\emph{Formalization of arXiv:2410.18458v1}.
+\href{https://github.com/google-deepmind/formal-papers-2024/tree/main/arxiv/2410.18458}{Formalization Notes, README, notes 3 and 4} (December 2026).
+\bibitem{wff} X. Wang, Y. Fang and T. Feng.
+\emph{$q$-ary $(1,k)$-overlap-free codes with given restrictions}.
+Discrete Mathematics 348 (2025), article 114236.
+\href{https://doi.org/10.1016/j.disc.2024.114236}{doi:10.1016/j.disc.2024.114236}.
+Text not read.
+\bibitem{ql} C. Qin and G. Luo.
+\emph{A generalized construction of variable-length non-overlapping codes}.
+Designs, Codes and Cryptography 93 (2025), 2229--2243.
+\href{https://doi.org/10.1007/s10623-025-01585-0}{doi:10.1007/s10623-025-01585-0}.
+Text not read.
+\bibitem{qlc} C. Qin, G. Luo and B. Chen.
+\emph{New construction of non-expandable $(1,k)$-overlap-free codes}.
+Designs, Codes and Cryptography 94 (2026), article 17.
+\href{https://doi.org/10.1007/s10623-025-01737-2}{doi:10.1007/s10623-025-01737-2}.
+Text not read.
+\end{thebibliography}
+\end{document}

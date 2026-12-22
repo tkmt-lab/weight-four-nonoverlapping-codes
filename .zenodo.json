@@ -1,0 +1,14 @@
+{
+  "title": "The maximum size of binary non-overlapping codes of even length and weight four",
+  "upload_type": "publication",
+  "publication_type": "article",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Takimoto, Tatsuhiko"
+    }
+  ],
+  "description": "A binary code is non-overlapping if, for all ordered pairs of codewords including self-pairs, no nonempty proper prefix of the first equals a suffix of the second. For every even n >= 6, the maximum number of words in a binary non-overlapping code of length n and weight 4 is M = P - binom(k,2) + floor(k^2/4), where k = floor(n/4) and P = (binom(n,4) - binom(n/2,2))/n. The bound holds for every such code, including the empty one, and at each length n some code attains it. The Lean proofs cover lengths n = 4k+2 with k >= 1 only. On 22 December 2026 the official Lean 4.19.0 distribution type-checked all 57 sources. For lengths n = 4k with k >= 2 the evidence is the written proof, with finite upper bounds at lengths 8 and 12. The maximum of 8 at length 8 was already known. In the sources consulted through 22 December 2026, we found no theorem giving the maximum for binary non-overlapping codes of weight 4 for all even lengths n >= 6. The full texts of Wang, Fang and Feng, of Qin and Luo, and of Qin, Luo and Chen were not read. No priority is claimed. Odd lengths, other weights, a classification of the maximum codes and a Lean proof of the maximum for lengths 4k are outside the claims. Stanovnik, Moškon and Mraz report the maximum at length 8 in Table 1 of their paper on almost balanced codes. Bilotta, Pergola and Pinzani give an eight-word code in Figure 3.11. OpenAI Codex helped derive the bounds and constructions, drafted proofs and Lean source files, ran computations and independent internal checks, and edited the manuscript. Anthropic's Claude Fable identified the common rotation argument for the two length classes and checked finite examples. Claude also prepared the English manuscript and the Python replay and surveyed the literature. Claude Opus 5.6 independently checked the English draft within the team. The records do not give model versions for every task. Tatsuhiko Takimoto is responsible for the claims and the choice of sources. The article has not been externally peer reviewed. The article and data use CC BY 4.0. Code and Lean use Apache-2.0.",
+  "license": "cc-by-4.0",
+  "publication_date": "2026-12-28"
+}

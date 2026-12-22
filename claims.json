@@ -1,0 +1,234 @@
+{
+  "version": "1.0.0",
+  "status": "released",
+  "title": "The maximum size of binary non-overlapping codes of even length and weight four",
+  "model": {
+    "alphabet": "{0,1}",
+    "length": "n = 2m >= 6 with m an integer. k = floor(m/2).",
+    "code": "C is a set of words of length n containing exactly four 1s. Each word is counted once. The empty set is allowed.",
+    "admissibility": "For all ordered pairs (u,v) in C x C, including u = v, and all integers 1 <= j < n, the prefix of u of length j differs from the suffix of v of length j.",
+    "primitive_orbits": "P is the number of cyclic-shift orbits of weight-four words whose least rotation period is n. The exponent of a proper power divides 4, and every imprimitive word is the square of a half-word of length m and weight 2. Hence P = (binom(n,4) - binom(m,2))/n.",
+    "maximum": "M = P - binom(k,2) + floor(k^2/4)."
+  },
+  "statements": {
+    "result": "For every even n >= 6, the maximum number of words in a binary non-overlapping code of length n and weight 4 is M = P - binom(k,2) + floor(k^2/4), where k = floor(n/4) and P = (binom(n,4) - binom(n/2,2))/n. The bound holds for every such code, including the empty one, and at each length n some code attains it.",
+    "lean": "The Lean proofs cover lengths n = 4k+2 with k >= 1 only. On 22 December 2026 the official Lean 4.19.0 distribution type-checked all 57 sources. For lengths n = 4k with k >= 2 the evidence is the written proof, with finite upper bounds at lengths 8 and 12.",
+    "literature": "The maximum of 8 at length 8 was already known. In the sources consulted through 22 December 2026, we found no theorem giving the maximum for binary non-overlapping codes of weight 4 for all even lengths n >= 6. The full texts of Wang, Fang and Feng, of Qin and Luo, and of Qin, Luo and Chen were not read. No priority is claimed.",
+    "not_claimed": "Odd lengths, other weights, a classification of the maximum codes and a Lean proof of the maximum for lengths 4k are outside the claims."
+  },
+  "claims": [
+    {
+      "id": "even-maximum",
+      "assumptions": "The binary weight-four non-overlapping model. n = 2m >= 6, k = floor(m/2).",
+      "statement": "For each n every admissible code C satisfies |C| <= M, and at the same n there is an admissible code C* with |C*| = M. Here M = P - binom(k,2) + floor(k^2/4).",
+      "scope": "m odd gives n = 4k+2 with k >= 1. m even gives n = 4k with k >= 2. The two cases together exhaust the even lengths considered.",
+      "not_claimed": "Odd lengths, other weights, a classification of maximum codes, novelty and priority.",
+      "evidence": [
+        {
+          "range": "n = 4k+2, k >= 1",
+          "type": "Written proof (two arguments) and Lean, two routes",
+          "lean": "Type-checked with official Lean 4.19.0 on 22 December 2026.",
+          "files": [
+            "paper.tex",
+            "formal/rotation/Binary.lean",
+            "formal/partition/Maximum.lean"
+          ]
+        },
+        {
+          "range": "n = 4k, k >= 2",
+          "type": "Written proof",
+          "lean": "None.",
+          "files": [
+            "paper.tex"
+          ]
+        }
+      ],
+      "location": "thm:main"
+    },
+    {
+      "id": "lean-rotation",
+      "assumptions": "n = 4k+2, integer k >= 1. The admissibility condition of the model.",
+      "statement": "Words of an admissible code are classified by rotating the gaps between their four 1s. There are P - binom(k,2) slots given by strict full-length words, whose nonempty proper prefixes all have a lower density of 1s than the whole word. The remaining words use index sets of half-words that are disjoint on the left and right, so there are at most floor(k^2/4) of them. Strict full-length words together with the concatenations between two balanced groups of half-words attain the bound.",
+      "scope": "The declaration CardsP.binary_exact gives, for each k, the upper bound for all admissible codes and attainment at the same k.",
+      "not_claimed": "The maximum for n = 4k is not formalized by this declaration.",
+      "evidence": [
+        {
+          "range": "n = 4k+2, k >= 1",
+          "type": "Lean and written proof",
+          "lean": "Type-checked with official Lean 4.19.0 on 22 December 2026.",
+          "files": [
+            "paper.tex",
+            "formal/rotation/CardsP.lean",
+            "formal/rotation/Binary.lean"
+          ]
+        }
+      ],
+      "location": "sec:odd"
+    },
+    {
+      "id": "lean-partition",
+      "assumptions": "n = 4k+2, integer k >= 1. C is any admissible code, including the empty code.",
+      "statement": "Choose one partition containing all of C. If a and b are the numbers of half-length circles on its left and right, the lower bounds for the logarithmic coefficients of that same partition give a+b = k and |C| <= P - binom(k,2) + ab. Strict full-length words and the concatenations between groups of a balanced split attain M.",
+      "scope": "The declaration R108.Maximum.maximum. CardsPStage2.admissible_iff and CardsPStage2.value_eq identify its admissibility condition and value with those of the rotation proof.",
+      "not_claimed": "The partition is chosen separately for each code. The two proofs are not claimed to determine a unique attaining code.",
+      "evidence": [
+        {
+          "range": "n = 4k+2, k >= 1",
+          "type": "Lean and written proof",
+          "lean": "Type-checked with official Lean 4.19.0 on 22 December 2026.",
+          "files": [
+            "paper.tex",
+            "formal/partition/Maximum.lean",
+            "formal/bridge/Bridge.lean",
+            "formal/bridge/ValueBridge.lean"
+          ]
+        }
+      ],
+      "location": "sec:partition"
+    },
+    {
+      "id": "paper-4k",
+      "assumptions": "n = 4k, integer k >= 2. The admissibility condition of the model.",
+      "statement": "Put s = k-1 and take the half-words B_i = 1 0^(s-i) 1 0^(s+i) for 0 <= i <= s. On the binom(k,2) exceptional orbits [B_i B_j], one for each unordered pair of distinct i,j, once all words have the same orientation the sets of half-words usable as prefixes and as suffixes are disjoint, so at most floor(k^2/4) words can be taken in all. Every other primitive orbit contributes at most one word. A construction from words cut at points of minimum height and a balanced split of the half-words attains both bounds simultaneously.",
+      "scope": "A written proof for all k >= 2. The half-word B_i is the reversal of H_(k-i) in the article. The maximum is P - binom(k,2) + floor(k^2/4), and the deficit from P is floor((k-1)^2/4).",
+      "not_claimed": "A Lean proof of the whole maximum theorem for 4k, and a classification of all maximum codes up to isomorphism.",
+      "evidence": [
+        {
+          "range": "n = 4k, k >= 2",
+          "type": "Written proof",
+          "lean": "None.",
+          "files": [
+            "paper.tex"
+          ]
+        }
+      ],
+      "location": "sec:even"
+    },
+    {
+      "id": "finite-6-14",
+      "assumptions": "The binary weight-four admissibility condition. n = 6 or n = 14.",
+      "statement": "At length 6, among all subsets of the 15 words the maximum is 2 and exactly 2 sets attain it. At length 14 there are 70 primitive orbits, 67 strict full-length words and 3 strict half-words. Of the 8 splits of the half-words, 6 attain 69 words, and the general upper bound is also 69.",
+      "scope": "Length 6 is exhaustive over subsets. Length 14 counts attainment within the stated construction. Its upper bound for all codes is an application of the general theorem.",
+      "not_claimed": "These 6 splits are not claimed to exhaust the maximum codes at length 14.",
+      "evidence": [
+        {
+          "range": "n = 6 and n = 14",
+          "type": "Finite computation, rerun by the replay",
+          "lean": "None used in the computation.",
+          "files": [
+            "TABLES.md",
+            "replay/small.py",
+            "check_packet.py"
+          ]
+        }
+      ],
+      "location": "sec:values"
+    },
+    {
+      "id": "finite-8-12",
+      "assumptions": "The binary weight-four admissibility condition. n = 8 or n = 12.",
+      "statement": "At length 8 there are 8 primitive orbits and the maximum is 8 words. At length 12 there are 40 primitive orbits and the maximum is 39 words. Comparing all ordered pairs of the attaining words at all proper lengths takes 448 comparisons at length 8 and 16,731 at length 12, with 0 overlaps.",
+      "scope": "At these two lengths a lower bound from explicit words meets a finite upper bound covering all admissible codes.",
+      "not_claimed": "No bound or attainment at another length is inferred from these two finite checks.",
+      "evidence": [
+        {
+          "range": "n = 8 and n = 12",
+          "type": "Finite computation, rerun by the replay",
+          "lean": "None.",
+          "files": [
+            "TABLES.md",
+            "replay/small.py",
+            "check_packet.py"
+          ]
+        }
+      ],
+      "location": "sec:values"
+    },
+    {
+      "id": "attribution",
+      "assumptions": "The partition reduction concerns length 4k+2, weight 4, integer k >= 1. The literature assessment is limited to the sources read.",
+      "statement": "By the partition construction and covering property of Stanovnik, Moskon and Mraz (arXiv:2307.12593v2, Theorems 3 and 6, Proposition 7) and their decomposition by weight (arXiv:2410.18458v1, Proposition 8, Construction 4), the maximum for each k is obtained by maximizing the size of the weight-four layer of the terminal set over legal partitions. The sharp closed form adds a count of half-length cyclic classes and an attaining construction.",
+      "scope": "The two earlier citation surveys read 11 works in common. The further search on 22 December 2026 concerns all even lengths n >= 6. Table 1 of Stanovnik, Moskon and Mraz already gives 8 at n = 8. Bilotta, Pergola and Pinzani exhibit eight words in Figure 3.11.",
+      "not_claimed": "Novelty or priority relative to the whole literature, which includes three works whose text was not obtained and versions not read.",
+      "evidence": [
+        {
+          "range": "n = 4k+2, k >= 1",
+          "type": "Reduction to cited theorems",
+          "lean": "None.",
+          "files": [
+            "paper.tex",
+            "VERIFICATION-RECORD.md"
+          ]
+        },
+        {
+          "type": "Literature survey limited to the sources consulted",
+          "range": "even n >= 6, weight 4",
+          "lean": "None.",
+          "files": [
+            "paper.tex",
+            "VERIFICATION-RECORD.md"
+          ]
+        }
+      ],
+      "location": "sec:prior"
+    },
+    {
+      "id": "finite-nine",
+      "assumptions": "The admissibility condition of the model. n = 6, 8, 10, 12, 14, 16, 18, 20, 22.",
+      "statement": "The field maximum in rows is the maximum number of words at each n, obtained by subtracting the deficit binom(k,2) - floor(k^2/4) from P = (binom(n,4) - binom(n/2,2))/n.",
+      "scope": "Nine integer evaluations of the theorem. The finite checks treat lengths 6 and 14 and lengths 8 and 12 directly.",
+      "not_claimed": "The theorem for all even lengths is not derived from this table. All subsets were not searched at all nine lengths.",
+      "evidence": [
+        {
+          "range": "the nine listed lengths",
+          "type": "Evaluation of the theorem, rerun by the replay",
+          "lean": "None used in the computation.",
+          "files": [
+            "TABLES.md",
+            "replay/formula.py",
+            "check_packet.py"
+          ]
+        }
+      ],
+      "location": "sec:values",
+      "rows": [
+        {
+          "n": 6,
+          "maximum": 2
+        },
+        {
+          "n": 8,
+          "maximum": 8
+        },
+        {
+          "n": 10,
+          "maximum": 20
+        },
+        {
+          "n": 12,
+          "maximum": 39
+        },
+        {
+          "n": 14,
+          "maximum": 69
+        },
+        {
+          "n": 16,
+          "maximum": 110
+        },
+        {
+          "n": 18,
+          "maximum": 166
+        },
+        {
+          "n": 20,
+          "maximum": 236
+        },
+        {
+          "n": 22,
+          "maximum": 326
+        }
+      ]
+    }
+  ]
+}
